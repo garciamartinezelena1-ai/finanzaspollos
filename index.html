@@ -1092,9 +1092,11 @@ function getTx(filterMonth=true){
 // El ahorro/IVA apartado (type=save) NO se resta: ya tiene su propio tracking en
 // el ahorro total acumulado, restarlo aquí lo contaría dos veces en negativo.
 // spend_save (uso del ahorro) tampoco: es una salida del ahorro, no del bolsillo.
+// El sobrante solo se acumula desde este mes; los meses anteriores no cuentan.
+const CARRY_START='2026-12';
 function getPrevBalance(){
   if(!viewMonth)return{total:0,elena:0,daniel:0};
-  const prevTx=transactions.filter(t=>t.date&&t.date.slice(0,7)<viewMonth&&t.type!=='save'&&!isSpendSave(t));
+  const prevTx=transactions.filter(t=>t.date&&t.date.slice(0,7)>=CARRY_START&&t.date.slice(0,7)<viewMonth&&t.type!=='save'&&!isSpendSave(t));
   const all=activeUser?prevTx.filter(t=>t.person===activeUser||t.person==='shared'):prevTx;
 
   const inc=all.filter(isIn).reduce((a,t)=>a+Number(t.amount),0);
