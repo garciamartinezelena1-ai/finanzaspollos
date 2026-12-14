@@ -358,6 +358,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <button class="tab"        id="tab-elena"     onclick="goTo('elena')">Elena</button>
     <button class="tab"        id="tab-daniel"    onclick="goTo('daniel')">Daniel</button>
     <button class="tab"        id="tab-negocio"   onclick="goTo('negocio')">Negocio</button>
+    <button class="tab"        id="tab-freelance" onclick="goTo('freelance')">Freelance</button>
     <button class="tab"        id="tab-historial" onclick="goTo('historial')">Historial</button>
   </div>
 </div>
@@ -455,19 +456,33 @@ body{padding-bottom:env(safe-area-inset-bottom)}
   <!-- NEGOCIO -->
   <section id="sec-negocio">
     <div style="margin-bottom:20px">
-      <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px">Airbnb · Kali Villas · Filipinas</div>
+      <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px">Airbnb · Kali Villas</div>
       <h1 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:clamp(22px,5vw,32px);letter-spacing:-.03em">Negocio</h1>
     </div>
     <div class="kpi-grid">
       <div class="card"><div class="klabel">Ingresos Airbnb / negocio</div><div id="biz-inc" class="kvalue" style="color:var(--green)">—</div></div>
-      <div class="card"><div class="klabel">Gastos Filipinas</div><div id="biz-exp" class="kvalue" style="color:var(--red)">—</div></div>
+      <div class="card"><div class="klabel">Gastos del negocio</div><div id="biz-exp" class="kvalue" style="color:var(--red)">—</div></div>
       <div class="card"><div class="klabel">Neto del mes</div><div id="biz-net" class="kvalue">—</div></div>
     </div>
     <div class="panel">
-      <div class="ptitle">Desglose gastos Filipinas</div>
+      <div class="ptitle">Desglose de gastos del negocio</div>
       <div id="biz-fil"></div>
     </div>
     <div class="panel"><div class="ptitle">Movimientos de negocio</div><div id="biz-mvs"></div></div>
+  </section>
+
+  <!-- FREELANCE -->
+  <section id="sec-freelance">
+    <div style="margin-bottom:20px">
+      <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px">Mi trabajo · herramientas e IA</div>
+      <h1 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:clamp(22px,5vw,32px);letter-spacing:-.03em">Freelance</h1>
+    </div>
+    <div class="kpi-grid">
+      <div class="card"><div class="klabel">Ingresos freelance</div><div id="fl-inc" class="kvalue" style="color:var(--green)">—</div></div>
+      <div class="card"><div class="klabel">Gastos de trabajo</div><div id="fl-exp" class="kvalue" style="color:var(--red)">—</div></div>
+      <div class="card"><div class="klabel">Neto del mes</div><div id="fl-net" class="kvalue">—</div></div>
+    </div>
+    <div class="panel"><div class="ptitle">Movimientos freelance</div><div id="fl-mvs"></div></div>
   </section>
 
   <!-- HISTORIAL -->
@@ -521,8 +536,9 @@ const CATS_OUT_VIVIENDA=['Alquiler España','Luz / agua / gas','Internet España
 const CATS_OUT_TRANSPORTE=['Gasolina','Transporte / viajes'];
 const CATS_OUT_PERSONAL=['Ropa / compras','Peluquería / estética','Farmacia / salud','Ocio / salidas','Vacaciones'];
 const CATS_OUT_MASCOTAS=['Mascotas'];
-const CATS_OUT_NEGOCIO=['Herramientas / software','Publicidad / marketing','Hosting / dominios','Otros gastos negocio'];
-const CATS_OUT_FILIPINAS=['Salario Eric','Salario Mark','Salario Jovie','Alquiler Filipinas','Internet Filipinas','Luz Filipinas','Material / suministros','Otros gastos Filipinas'];
+const CATS_OUT_NEGOCIO=['Alquiler Filipinas','Internet Filipinas','Luz Filipinas','Salario Eric','Salario Mark','Salario Jovie','Productos de limpieza','Sábanas / toallas','Suministros (aceite, café, papel)','Roturas / reparaciones','Otros gastos negocio'];
+const CATS_OUT_FREELANCE=['Herramientas / software','Claude / ChatGPT / IA','Hosting / dominios','Publicidad / marketing','Otros gastos freelance'];
+const CATS_OUT_FILIPINAS=['Material / suministros','Otros gastos Filipinas']; // antiguas: solo para movimientos ya guardados
 const CATS_OUT_POL=['Inversión pollos'];
 const CATS_OUT_DEUDAS=['Tarjeta / deuda'];
 const CATS_OUT_OTROS=['Familia / regalos','Otros gastos'];
@@ -538,7 +554,8 @@ CATS_OUT_TRANSPORTE.forEach(c=>CAT_GROUP[c]='Transporte');
 CATS_OUT_PERSONAL.forEach(c=>CAT_GROUP[c]='Personal');
 CATS_OUT_MASCOTAS.forEach(c=>CAT_GROUP[c]='Mascotas');
 CATS_OUT_NEGOCIO.forEach(c=>CAT_GROUP[c]='Negocio');
-CATS_OUT_FILIPINAS.forEach(c=>CAT_GROUP[c]='Filipinas');
+CATS_OUT_FILIPINAS.forEach(c=>CAT_GROUP[c]='Negocio');
+CATS_OUT_FREELANCE.forEach(c=>CAT_GROUP[c]='Freelance');
 CATS_OUT_POL.forEach(c=>CAT_GROUP[c]='Pollos');
 CATS_OUT_DEUDAS.forEach(c=>CAT_GROUP[c]='Deudas');
 CATS_OUT_OTROS.forEach(c=>CAT_GROUP[c]='Otros');
@@ -552,9 +569,9 @@ CAT_GROUP['Ocio / salidas']='Personal';
 CAT_GROUP['Vacaciones']='Personal';
 CAT_GROUP['Familia / regalos']='Personal';
 CAT_GROUP['Deudas / tarjeta']='Deudas';
-CAT_GROUP['Alquiler Filipinas']='Filipinas';
-CAT_GROUP['Salario Mark']='Filipinas';
-CAT_GROUP['Otros gastos Filipinas']='Filipinas';
+CAT_GROUP['Alquiler Filipinas']='Negocio';
+CAT_GROUP['Salario Mark']='Negocio';
+CAT_GROUP['Otros gastos Filipinas']='Negocio';
 CAT_GROUP['Herramientas / software']='Negocio';
 CAT_GROUP['Otros gastos']='Otros';
 CAT_GROUP['Airbnb / Kali Villas']='Negocio';
@@ -563,6 +580,7 @@ const CAT_SCOPE={};
 CATS_IN.forEach(c=>CAT_SCOPE[c]='ingreso');
 [...CATS_OUT_COMIDA,...CATS_OUT_VIVIENDA,...CATS_OUT_TRANSPORTE,...CATS_OUT_PERSONAL,...CATS_OUT_MASCOTAS,...CATS_OUT_DEUDAS,...CATS_OUT_OTROS].forEach(c=>CAT_SCOPE[c]='personal');
 [...CATS_OUT_NEGOCIO,...CATS_OUT_FILIPINAS].forEach(c=>CAT_SCOPE[c]='negocio');
+CATS_OUT_FREELANCE.forEach(c=>CAT_SCOPE[c]='freelance');
 CATS_OUT_POL.forEach(c=>CAT_SCOPE[c]='pollos');
 CATS_SAVE.forEach(c=>CAT_SCOPE[c]='reserva');
 CAT_SCOPE['Freelance']='ingreso';
@@ -578,8 +596,8 @@ CAT_SCOPE['Vacaciones']='personal';
 CAT_SCOPE['Familia / regalos']='personal';
 CAT_SCOPE['Deudas / tarjeta']='personal';
 CAT_SCOPE['Otros gastos']='personal';
-CAT_SCOPE['Herramientas / software']='negocio';
-CAT_SCOPE['Publicidad / marketing']='negocio';
+CAT_SCOPE['Herramientas / software']='freelance';
+CAT_SCOPE['Publicidad / marketing']='freelance';
 CAT_SCOPE['Alquiler Filipinas']='negocio';
 CAT_SCOPE['Salario Mark']='negocio';
 CAT_SCOPE['Otros gastos Filipinas']='negocio';
@@ -596,7 +614,7 @@ const TC={
 const GROUP_COLORS={
   'Comida':'#C9663A','Vivienda':'#4F7A6B','Transporte':'#4F6D8F',
   'Personal':'#7A5A7E','Mascotas':'#B8892E','Negocio':'#3D3328',
-  'Filipinas':'#8F6B3A','Pollos':'#A33A2F','Deudas':'#8C4A5E','Otros':'#8A8278',
+  'Filipinas':'#8F6B3A','Freelance':'#5B4B8A','Pollos':'#A33A2F','Deudas':'#8C4A5E','Otros':'#8A8278',
 };
 const CAT_COLORS=GROUP_COLORS;
 const PL={elena:'Elena',daniel:'Daniel',shared:'Compartido'};
@@ -645,7 +663,7 @@ const ICONS={
  wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
 };
 function ico(n,sz=20,sw=1.8){return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||ICONS.package}</svg>`;}
-const GROUP_ICON={Comida:'cart',Vivienda:'home',Transporte:'car',Personal:'bag',Mascotas:'paw',Negocio:'briefcase',Filipinas:'sun',Pollos:'egg',Deudas:'card',Otros:'package'};
+const GROUP_ICON={Comida:'cart',Vivienda:'home',Transporte:'car',Personal:'bag',Mascotas:'paw',Negocio:'briefcase',Filipinas:'sun',Freelance:'laptop',Pollos:'egg',Deudas:'card',Otros:'package'};
 const CAT_ICON_IN={'Airbnb / Kali Villas':'home','Freelance':'laptop','Nómina':'banknote','Otro ingreso':'income'};
 function catIcon(m){
   if(m.type==='save'||isSpendSave(m))return{i:'shield',c:'#9A6B1E'};
@@ -690,7 +708,7 @@ const BUD_ICON_KEYS=['home','cart','music','car','paw','briefcase','sun','plane'
 const LEGACY_EMOJI={'🏠':'home','🛒':'cart','🎉':'music','🚗':'car','🐾':'paw','💼':'briefcase','🏝️':'sun','✈️':'plane','💳':'card','🛍️':'bag','☕':'coffee','💡':'zap'};
 function budIcon(b){return ICONS[b.icon]?b.icon:(LEGACY_EMOJI[b.emoji]||'package');}
 const PERSON_NAME={all:'Todos',elena:'Elena',daniel:'Daniel'};
-const OUT_GROUPS=[['Comida',CATS_OUT_COMIDA],['Vivienda',CATS_OUT_VIVIENDA],['Transporte',CATS_OUT_TRANSPORTE],['Personal',CATS_OUT_PERSONAL],['Mascotas',CATS_OUT_MASCOTAS],['Negocio',CATS_OUT_NEGOCIO],['Filipinas',CATS_OUT_FILIPINAS],['Deudas',CATS_OUT_DEUDAS],['Otros',CATS_OUT_OTROS]];
+const OUT_GROUPS=[['Comida',CATS_OUT_COMIDA],['Vivienda',CATS_OUT_VIVIENDA],['Transporte',CATS_OUT_TRANSPORTE],['Personal',CATS_OUT_PERSONAL],['Mascotas',CATS_OUT_MASCOTAS],['Negocio',CATS_OUT_NEGOCIO],['Freelance',CATS_OUT_FREELANCE],['Deudas',CATS_OUT_DEUDAS],['Otros',CATS_OUT_OTROS]];
 let budgetList=null;
 try{budgetList=JSON.parse(localStorage.getItem('pollos_budget_list')||'null');}catch(e){}
 if(!Array.isArray(budgetList)){
@@ -798,10 +816,11 @@ let customCats=[];
 try{customCats=JSON.parse(localStorage.getItem('pollos_custom_cats')||'[]')||[];}catch(e){}
 function applyCat(name,type,group){
   if(type==='in'){if(!CATS_IN.includes(name))CATS_IN.push(name);CAT_SCOPE[name]='ingreso';return;}
+  if(group==='Filipinas')group='Negocio';
   const g=GROUP_ARR[group]?group:'Otros';
   if(!GROUP_ARR[g].includes(name))GROUP_ARR[g].push(name);
   CAT_GROUP[name]=g;
-  CAT_SCOPE[name]=(g==='Negocio'||g==='Filipinas')?'negocio':g==='Pollos'?'pollos':'personal';
+  CAT_SCOPE[name]=g==='Negocio'?'negocio':g==='Freelance'?'freelance':g==='Pollos'?'pollos':'personal';
 }
 customCats.forEach(c=>applyCat(c.name,c.type,c.group));
 // Categorías que aparecen en los datos (p. ej. creadas desde otro móvil) y aquí aún no existen
@@ -844,6 +863,7 @@ function openNewCat(type){
 const REC_DEFAULT=[
   {id:'alquiler-fil',name:'Alquiler',category:'Alquiler Filipinas',amount:35000,cur:'PHP',day:1,person:'shared',variable:false},
   {id:'internet-fil',name:'Internet',category:'Internet Filipinas',amount:4099,cur:'PHP',day:1,person:'shared',variable:false},
+  {id:'luz-fil',name:'Luz',category:'Luz Filipinas',amount:0,cur:'PHP',day:1,person:'shared',variable:true},
   {id:'sal-eric',name:'Salario Eric',category:'Salario Eric',amount:0,cur:'PHP',day:1,person:'shared',variable:true},
   {id:'sal-mark',name:'Salario Mark',category:'Salario Mark',amount:0,cur:'PHP',day:1,person:'shared',variable:true},
   {id:'sal-jovie',name:'Salario Jovie',category:'Salario Jovie',amount:0,cur:'PHP',day:1,person:'shared',variable:true},
@@ -881,14 +901,20 @@ function applyConfig(c){
   }
   return extra;
 }
+function ensureLuz(){
+  if(recList.some(r=>r.id==='luz-fil'||r.category==='Luz Filipinas'))return false;
+  const d=REC_DEFAULT.find(r=>r.id==='luz-fil');if(!d)return false;
+  recList.push({...d});try{localStorage.setItem('pollos_recurring',JSON.stringify(recList));}catch(e){}return true;
+}
 function syncConfig(){
   const row=transactions.find(t=>t.category===CFG_CAT);
   transactions=transactions.filter(t=>t.category!==CFG_CAT);
-  if(!row){pushConfig();return;}
+  if(!row){ensureLuz();pushConfig();return;}
   let c=null;try{c=JSON.parse(row.note);}catch(e){}
   if(!c){pushConfig();return;}
   if(!c.edited&&cfgTouched()){pushConfig();return;}
-  if(applyConfig(c))pushConfig();
+  const a=applyConfig(c),b=ensureLuz();
+  if(a||b)pushConfig();
 }
 function recDone(r,ym){return transactions.some(t=>t.date&&t.date.startsWith(ym)&&t.type==='out'&&t.category===r.category);}
 function recMovement(r,ym){
@@ -1048,7 +1074,7 @@ function heroBar(pre,inc,exp,sav,carry){
 }
 
 // ══ NAVIGATION ════════════════════════════════════════════
-const VIEWS=['global','elena','daniel','negocio','historial'];
+const VIEWS=['global','elena','daniel','negocio','freelance','historial'];
 let currentView='global';
 function goTo(v){
   currentView=v;
@@ -1241,6 +1267,12 @@ function renderAll(){
   renderFilBreakdown(tx);
   renderList('biz-mvs',tx.filter(t=>CAT_SCOPE[t.category]==='negocio'||t.category==='IVA apartado'||t.category==='Airbnb / Kali Villas'||t.category==='Ingreso negocio Filipinas'),'Sin movimientos de negocio.');
 
+  // Freelance
+  const flIn=tx.filter(t=>t.type==='in'&&t.category==='Freelance').reduce((a,t)=>a+Number(t.amount),0);
+  const flOut=tx.filter(t=>isOut(t)&&CAT_SCOPE[t.category]==='freelance').reduce((a,t)=>a+Number(t.amount),0);
+  set('fl-inc',fmt(flIn));set('fl-exp',fmt(flOut));colorAmt('fl-net',flIn-flOut);
+  renderList('fl-mvs',tx.filter(t=>(t.type==='in'&&t.category==='Freelance')||CAT_SCOPE[t.category]==='freelance'),'Sin movimientos freelance.');
+
   // Donut
   renderDonut(tx);
   renderTrend(getTx(false));
@@ -1256,7 +1288,7 @@ function renderFilBreakdown(tx){
   const ftx=tx.filter(t=>t.type==='out'&&CAT_SCOPE[t.category]==='negocio');
   const cm={};ftx.forEach(t=>{cm[t.category]=(cm[t.category]||0)+Number(t.amount);});
   const entries=Object.entries(cm).sort((a,b)=>b[1]-a[1]);
-  if(!entries.length){el.innerHTML='<div class="empty">Sin gastos en Filipinas este mes.</div>';return;}
+  if(!entries.length){el.innerHTML='<div class="empty">Sin gastos del negocio este mes.</div>';return;}
   const total=entries.reduce((a,[,v])=>a+v,0);
   el.innerHTML=entries.map(([cat,val])=>`
     <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--soft)">
@@ -1480,7 +1512,7 @@ function editMv(id){
   document.getElementById('m-lbl').textContent='Editar movimiento';
   document.getElementById('m-ttl').textContent=cleanNote(mv.note)||mv.category;
   const c=TC[mv.type]||TC.out;
-  const allCats=mv.type==='in'?CATS_IN:mv.type==='save'?CATS_SAVE:[...CATS_OUT_COMIDA,...CATS_OUT_VIVIENDA,...CATS_OUT_TRANSPORTE,...CATS_OUT_PERSONAL,...CATS_OUT_MASCOTAS,...CATS_OUT_NEGOCIO,...CATS_OUT_FILIPINAS,...CATS_OUT_POL,...CATS_OUT_DEUDAS,...CATS_OUT_OTROS];
+  const allCats=mv.type==='in'?CATS_IN:mv.type==='save'?CATS_SAVE:[...CATS_OUT_COMIDA,...CATS_OUT_VIVIENDA,...CATS_OUT_TRANSPORTE,...CATS_OUT_PERSONAL,...CATS_OUT_MASCOTAS,...CATS_OUT_NEGOCIO,...CATS_OUT_FILIPINAS,...CATS_OUT_FREELANCE,...CATS_OUT_POL,...CATS_OUT_DEUDAS,...CATS_OUT_OTROS];
   document.getElementById('m-cnt').innerHTML=`
     <div class="flabel">Importe ${phpOf(mv)?'(₱ pesos)':'(€)'}</div>
     <input class="tinput" id="e-amt" type="number" step="0.01" min="0" value="${phpOf(mv)?phpOf(mv).php:mv.amount}" style="font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:700;color:${c.color};border-color:${c.color}">
@@ -1610,7 +1642,7 @@ function renderModalCore(){
         {l:'Comida',cats:CATS_OUT_COMIDA},{l:'Vivienda',cats:CATS_OUT_VIVIENDA},
         {l:'Transporte',cats:CATS_OUT_TRANSPORTE},{l:'Personal',cats:CATS_OUT_PERSONAL},
         {l:'Mascotas',cats:CATS_OUT_MASCOTAS},{l:'Negocio',cats:CATS_OUT_NEGOCIO},
-        {l:'Filipinas',cats:CATS_OUT_FILIPINAS},
+        {l:'Freelance',cats:CATS_OUT_FREELANCE},
         {l:'Deudas',cats:CATS_OUT_DEUDAS},{l:'Otros',cats:CATS_OUT_OTROS},
       ];
       chipsHtml=grpDefs.map(g=>`
@@ -1650,6 +1682,8 @@ function renderModalCore(){
       in:'Ingreso registrado y sumado a los totales.',
       out:CAT_SCOPE[modal.chip]==='personal'
         ?'Gasto personal registrado. Se descuenta de tu presupuesto personal.'
+        :CAT_SCOPE[modal.chip]==='freelance'
+        ?'Gasto de freelance registrado. No afecta al presupuesto personal.'
         :CAT_SCOPE[modal.chip]==='negocio'
         ?'Gasto de negocio registrado. No afecta al presupuesto personal.'
         :'Gasto registrado.',
