@@ -274,6 +274,10 @@ section.active{display:block}
 html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,a,.tab,[onclick]{touch-action:manipulation}
 input,select,textarea{font-size:16px!important}
+#topbar{padding-top:env(safe-area-inset-top)}
+body{padding-bottom:env(safe-area-inset-bottom)}
+#lock,#loading-overlay{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.xmodal-box,.modal-box,#modal-overlay>div{padding-bottom:max(24px,calc(env(safe-area-inset-bottom) + 12px))}
 </style>
 </head>
 <body>
