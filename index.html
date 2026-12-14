@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#1a1a2e">
 
 <link rel="icon" type="image/x-icon" href="favicon.ico">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ywiizlmarvnogebnxtaj.supabase.co; img-src 'self' data:">
 <title>Finanzas Los Pollos</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%233D3328'/><text y='.9em' font-size='68' x='13'>🐔</text></svg>">
@@ -271,6 +271,9 @@ section.active{display:block}
 .bcard:first-child{padding-top:4px}
 .bcard:active{transform:none;background:var(--soft)}
 .lsub{white-space:normal}
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,.tab,[onclick]{touch-action:manipulation}
+input,select,textarea{font-size:16px!important}
 </style>
 </head>
 <body>
@@ -1947,6 +1950,11 @@ async function init(){
     renderAll();
   }
 }
+
+// Sin zoom: bloquea pellizco y doble toque (iOS ignora user-scalable)
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
+let _lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-_lt<300&&e.target.closest&&!e.target.closest('input,textarea,select'))e.preventDefault();_lt=n;},{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
 init();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
