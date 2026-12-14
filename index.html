@@ -1957,7 +1957,6 @@ async function init(){
 
 // Sin zoom: bloquea pellizco y doble toque (iOS ignora user-scalable)
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
-let _lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-_lt<300&&e.target.closest&&!e.target.closest('input,textarea,select'))e.preventDefault();_lt=n;},{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
 // Si aun así el navegador amplía, vuelve a la escala 1
 (function(){const vv=window.visualViewport;if(!vv)return;const m=document.querySelector('meta[name=viewport]');const c=m.content;
