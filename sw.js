@@ -1,5 +1,5 @@
 // Service worker de Finanzas Los Pollos: permite instalar la app y abrirla sin red.
-const CACHE='finanzas-v3';
+const CACHE='finanzas-v4';
 const SHELL=['./','index.html','manifest.json','icon-192x192.png','icon-512x512.png','favicon.ico'];
 
 self.addEventListener('install',e=>{
@@ -13,7 +13,7 @@ self.addEventListener('fetch',e=>{
   if(req.method!=='GET'||url.origin!==location.origin)return; // Supabase y fuentes van directos a la red
   if(req.mode==='navigate'){
     // Red primero (para recibir actualizaciones); si no hay red, la copia guardada
-    e.respondWith(fetch(req).then(r=>{const cp=r.clone();caches.open(CACHE).then(c=>c.put('index.html',cp));return r;})
+    e.respondWith(fetch(req,{cache:'reload'}).then(r=>{const cp=r.clone();caches.open(CACHE).then(c=>c.put('index.html',cp));return r;})
       .catch(()=>caches.match('index.html').then(r=>r||caches.match('./'))));
     return;
   }

@@ -271,7 +271,7 @@ section.active{display:block}
 .bcard:first-child{padding-top:4px}
 .bcard:active{transform:none;background:var(--soft)}
 .lsub{white-space:normal}
-html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,a,.tab,[onclick]{touch-action:manipulation}
 input,select,textarea{font-size:16px!important}
 </style>
@@ -1955,6 +1955,9 @@ async function init(){
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
 let _lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-_lt<300&&e.target.closest&&!e.target.closest('input,textarea,select'))e.preventDefault();_lt=n;},{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
+// Si aun así el navegador amplía, vuelve a la escala 1
+(function(){const vv=window.visualViewport;if(!vv)return;const m=document.querySelector('meta[name=viewport]');const c=m.content;
+vv.addEventListener('resize',()=>{if(vv.scale>1.01){m.content='width=device-width,initial-scale=1,maximum-scale=1';setTimeout(()=>{m.content=c;},60);}});})();
 init();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
