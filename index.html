@@ -444,7 +444,10 @@ body{padding-bottom:env(safe-area-inset-bottom)}
       </div>
     </div>
 
-    <div class="panel"><div class="ptitle">Últimos movimientos</div><div id="gl-mvs"></div></div>
+    <div class="panel"><div class="ptitle" id="gl-mvs-title">Últimos movimientos</div>
+      <input id="gl-q" type="search" placeholder="Buscar por nota, categoría o nombre…" oninput="glQ=this.value;renderGlobalList()" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);margin-bottom:10px;font-family:inherit;color:var(--brown)">
+      <div id="gl-mvs"></div>
+      <button id="gl-more" onclick="glAll=!glAll;renderGlobalList()" style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid var(--border);border-radius:10px;background:var(--card);font-family:inherit;font-size:13px;font-weight:600;color:var(--brown);cursor:pointer"></button></div>
   </section>
 
   <!-- ELENA -->
@@ -1276,13 +1279,24 @@ function renderAll(){
   // Donut
   renderDonut(tx);
   renderTrend(getTx(false));
-  renderList('gl-mvs',tx.slice(0,10),'Añade tu primer movimiento con +');
+  renderGlobalList();
   renderHistorial();
   renderBudgets();
   renderRecurring();
   fitNumbers();
 }
 
+let glAll=false,glQ='';
+function renderGlobalList(){
+  const all=getTx();
+  const q=glQ.trim().toLowerCase();
+  const list=q?all.filter(t=>((cleanNote(t.note)||'')+' '+(t.category||'')+' '+(PL[t.person]||t.person||'')).toLowerCase().includes(q)):all;
+  const show=(glAll||q)?list:list.slice(0,10);
+  renderList('gl-mvs',show,q?'Nada coincide con la búsqueda.':'Añade tu primer movimiento con +');
+  const t=document.getElementById('gl-mvs-title');if(t)t.textContent=(glAll||q?'Movimientos del mes':'Últimos movimientos')+' · '+list.length;
+  const b=document.getElementById('gl-more');
+  if(b){const need=!q&&list.length>10;b.style.display=need?'block':'none';b.textContent=glAll?'Ver menos':'Ver todos ('+list.length+')';}
+}
 function renderFilBreakdown(tx){
   const el=document.getElementById('biz-fil');if(!el)return;
   const ftx=tx.filter(t=>t.type==='out'&&CAT_SCOPE[t.category]==='negocio');
