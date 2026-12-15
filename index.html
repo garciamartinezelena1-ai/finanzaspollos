@@ -357,6 +357,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <button class="tab active" id="tab-global"    onclick="goTo('global')">Global</button>
     <button class="tab"        id="tab-elena"     onclick="goTo('elena')">Elena</button>
     <button class="tab"        id="tab-daniel"    onclick="goTo('daniel')">Daniel</button>
+    <button class="tab"        id="tab-compartido" onclick="goTo('compartido')">Compartido</button>
     <button class="tab"        id="tab-negocio"   onclick="goTo('negocio')">Negocio</button>
     <button class="tab"        id="tab-freelance" onclick="goTo('freelance')">Freelance</button>
     <button class="tab"        id="tab-historial" onclick="goTo('historial')">Historial</button>
@@ -444,10 +445,6 @@ body{padding-bottom:env(safe-area-inset-bottom)}
       </div>
     </div>
 
-    <div class="panel"><div class="ptitle" style="display:flex;justify-content:space-between;align-items:center"><span>Compartido</span><span id="gl-sh-total" style="font-family:'Bricolage Grotesque',sans-serif;font-weight:600"></span></div>
-      <div id="gl-sh"></div>
-      <button id="gl-sh-more" onclick="glShAll=!glShAll;renderShared()" style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid var(--border);border-radius:10px;background:var(--card);font-family:inherit;font-size:13px;font-weight:600;color:var(--text);cursor:pointer"></button>
-    </div>
     <div class="panel"><div class="ptitle" id="gl-mvs-title">Últimos movimientos</div>
       <input id="gl-q" type="search" placeholder="Buscar por nota, categoría o nombre…" oninput="glQ=this.value;renderGlobalList()" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);margin-bottom:10px;font-family:inherit;color:var(--brown)">
       <div id="gl-mvs"></div>
@@ -476,6 +473,21 @@ body{padding-bottom:env(safe-area-inset-bottom)}
       <div id="biz-fil"></div>
     </div>
     <div class="panel"><div class="ptitle">Movimientos de negocio</div><div id="biz-mvs"></div></div>
+  </section>
+
+  <!-- COMPARTIDO -->
+  <section id="sec-compartido">
+    <div style="margin-bottom:20px">
+      <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px">Lo que gastamos juntos</div>
+      <h1 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:clamp(22px,5vw,32px);letter-spacing:-.03em">Compartido</h1>
+    </div>
+    <div class="kpi-grid">
+      <div class="card"><div class="klabel">Gastado</div><div id="sh-exp" class="kvalue" style="color:var(--red)">—</div></div>
+      <div class="card"><div class="klabel">Ingresado</div><div id="sh-inc" class="kvalue" style="color:var(--green)">—</div></div>
+      <div class="card"><div class="klabel">Movimientos</div><div id="sh-n" class="kvalue">—</div></div>
+    </div>
+    <div class="panel"><div class="ptitle">Por categoría</div><div id="sh-cats"></div></div>
+    <div class="panel"><div class="ptitle">Movimientos compartidos</div><div id="sh-mvs"></div></div>
   </section>
 
   <!-- FREELANCE -->
@@ -1081,7 +1093,7 @@ function heroBar(pre,inc,exp,sav,carry){
 }
 
 // ══ NAVIGATION ════════════════════════════════════════════
-const VIEWS=['global','elena','daniel','negocio','freelance','historial'];
+const VIEWS=['global','elena','daniel','compartido','negocio','freelance','historial'];
 let currentView='global';
 function goTo(v){
   currentView=v;
@@ -1291,14 +1303,22 @@ function renderAll(){
 }
 
 let glAll=false,glQ='';
-let glShAll=false;
 function renderShared(){
   const l=getTx().filter(t=>t.person==='shared').sort((x,y)=>String(y.date).localeCompare(String(x.date)));
-  const out=l.filter(t=>t.type==='out').reduce((a,t)=>a+Number(t.amount),0);
-  const tt=document.getElementById('gl-sh-total');if(tt)tt.textContent=l.length?fmt(out):'';
-  renderList('gl-sh',glShAll?l:l.slice(0,5),'Sin gastos compartidos este mes.');
-  const b=document.getElementById('gl-sh-more');
-  if(b){b.style.display=l.length>5?'block':'none';b.textContent=glShAll?'Ver menos':'Ver todos ('+l.length+')';}
+  const outs=l.filter(t=>t.type==='out');
+  const out=outs.reduce((a,t)=>a+Number(t.amount),0);
+  const inc=l.filter(t=>t.type==='in').reduce((a,t)=>a+Number(t.amount),0);
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  set('sh-exp',fmt(out));set('sh-inc',fmt(inc));set('sh-n',String(l.length));
+  const cm={};outs.forEach(t=>{cm[t.category]=(cm[t.category]||0)+Number(t.amount);});
+  const en=Object.entries(cm).sort((x,y)=>y[1]-x[1]);
+  const ce=document.getElementById('sh-cats');
+  if(ce)ce.innerHTML=en.length?en.map(([c,v])=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--soft)">
+      <div style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:99px;background:${CAT_COLORS[c]||'#9A9388'};flex:none;display:inline-block"></span><span style="font-size:13.5px">${c}</span></div>
+      <div><span style="font-family:'Bricolage Grotesque',sans-serif;font-size:14px;font-weight:600">${fmt(v)}</span><span style="font-size:11px;color:var(--muted);margin-left:5px">${out?Math.round(v/out*100):0}%</span></div>
+    </div>`).join(''):'<div class="empty">Sin gastos compartidos este mes.</div>';
+  renderList('sh-mvs',l,'Sin movimientos compartidos este mes.');
 }
 function renderGlobalList(){
   const all=getTx();
