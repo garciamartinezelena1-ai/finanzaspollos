@@ -444,6 +444,10 @@ body{padding-bottom:env(safe-area-inset-bottom)}
       </div>
     </div>
 
+    <div class="panel"><div class="ptitle" style="display:flex;justify-content:space-between;align-items:center"><span>Compartido</span><span id="gl-sh-total" style="font-family:'Bricolage Grotesque',sans-serif;font-weight:600"></span></div>
+      <div id="gl-sh"></div>
+      <button id="gl-sh-more" onclick="glShAll=!glShAll;renderShared()" style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid var(--border);border-radius:10px;background:var(--card);font-family:inherit;font-size:13px;font-weight:600;color:var(--text);cursor:pointer"></button>
+    </div>
     <div class="panel"><div class="ptitle" id="gl-mvs-title">Últimos movimientos</div>
       <input id="gl-q" type="search" placeholder="Buscar por nota, categoría o nombre…" oninput="glQ=this.value;renderGlobalList()" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);margin-bottom:10px;font-family:inherit;color:var(--brown)">
       <div id="gl-mvs"></div>
@@ -1279,7 +1283,7 @@ function renderAll(){
   // Donut
   renderDonut(tx);
   renderTrend(getTx(false));
-  renderGlobalList();
+  renderGlobalList();renderShared();
   renderHistorial();
   renderBudgets();
   renderRecurring();
@@ -1287,6 +1291,15 @@ function renderAll(){
 }
 
 let glAll=false,glQ='';
+let glShAll=false;
+function renderShared(){
+  const l=getTx().filter(t=>t.person==='shared').sort((x,y)=>String(y.date).localeCompare(String(x.date)));
+  const out=l.filter(t=>t.type==='out').reduce((a,t)=>a+Number(t.amount),0);
+  const tt=document.getElementById('gl-sh-total');if(tt)tt.textContent=l.length?fmt(out):'';
+  renderList('gl-sh',glShAll?l:l.slice(0,5),'Sin gastos compartidos este mes.');
+  const b=document.getElementById('gl-sh-more');
+  if(b){b.style.display=l.length>5?'block':'none';b.textContent=glShAll?'Ver menos':'Ver todos ('+l.length+')';}
+}
 function renderGlobalList(){
   const all=getTx();
   const q=glQ.trim().toLowerCase();
