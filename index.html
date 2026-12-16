@@ -360,6 +360,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <button class="tab"        id="tab-daniel"    onclick="goTo('daniel')">Daniel</button>
     <button class="tab"        id="tab-compartido" onclick="goTo('compartido')">Compartido</button>
     <button class="tab"        id="tab-negocio"   onclick="goTo('negocio')">Negocio</button>
+    <button class="tab"        id="tab-motos"     onclick="goTo('motos')">Motos</button>
     <button class="tab"        id="tab-freelance" onclick="goTo('freelance')">Freelance</button>
     <button class="tab"        id="tab-historial" onclick="goTo('historial')">Historial</button>
   </div>
@@ -491,6 +492,22 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <div class="panel"><div class="ptitle">Movimientos compartidos</div><div id="sh-mvs"></div></div>
   </section>
 
+  <!-- MOTOS -->
+  <section id="sec-motos">
+    <div style="margin-bottom:20px">
+      <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px">Gasolina, mantenimiento y repuestos</div>
+      <h1 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:clamp(22px,5vw,32px);letter-spacing:-.03em">Motos</h1>
+    </div>
+    <div class="kpi-grid">
+      <div class="card"><div class="klabel">Este mes</div><div id="mo-now" class="kvalue" style="color:var(--red)">—</div></div>
+      <div class="card"><div class="klabel">Mes anterior</div><div id="mo-prev" class="kvalue">—</div></div>
+      <div class="card"><div class="klabel">Media mensual</div><div id="mo-avg" class="kvalue">—</div></div>
+    </div>
+    <div class="panel"><div class="ptitle">Últimos 6 meses</div><div id="mo-chart"></div></div>
+    <div class="panel"><div class="ptitle">En qué se va</div><div id="mo-cats"></div></div>
+    <div class="panel"><div class="ptitle">Movimientos de motos</div><div id="mo-mvs"></div></div>
+  </section>
+
   <!-- FREELANCE -->
   <section id="sec-freelance">
     <div style="margin-bottom:20px">
@@ -553,10 +570,12 @@ const dbUpdate=(id,p)=>sbReq('movements?id=eq.'+id,{method:'PATCH',prefer:'retur
 const CATS_IN=['Airbnb / Kali Villas','Freelance','Nómina','Otro ingreso'];
 const CATS_OUT_COMIDA=['Supermercado','Restaurantes / delivery'];
 const CATS_OUT_VIVIENDA=['Alquiler España','Luz / agua / gas','Internet España','Mantenimiento casa'];
-const CATS_OUT_TRANSPORTE=['Gasolina','Transporte / viajes'];
+const CATS_OUT_TRANSPORTE=['Transporte / viajes'];
 const CATS_OUT_PERSONAL=['Ropa / compras','Peluquería / estética','Farmacia / salud','Ocio / salidas','Vacaciones'];
 const CATS_OUT_MASCOTAS=['Mascotas'];
-const CATS_OUT_NEGOCIO=['Alquiler Filipinas','Internet Filipinas','Luz Filipinas','Salario Eric','Salario Mark','Salario Jovie','Productos de limpieza','Sábanas / toallas','Suministros (aceite, café, papel)','Roturas / reparaciones','Otros gastos negocio'];
+const CATS_OUT_NEGOCIO=['Alquiler Filipinas','Luz Filipinas','Internet Filipinas','Salario Eric','Salario Mark','Salario Jovie','Suministros villas','Roturas / reparaciones','Otros gastos negocio'];
+const CATS_OUT_NEGOCIO_OLD=['Productos de limpieza','Sábanas / toallas','Suministros (aceite, café, papel)']; // antiguas: solo para movimientos ya guardados
+const CATS_OUT_MOTOS=['Gasolina','Mantenimiento moto','Repuestos / reparaciones moto','Alquiler / papeles moto'];
 const CATS_OUT_FREELANCE=['Herramientas / software','Claude / ChatGPT / IA','Hosting / dominios','Publicidad / marketing','Otros gastos freelance'];
 const CATS_OUT_FILIPINAS=['Material / suministros','Otros gastos Filipinas']; // antiguas: solo para movimientos ya guardados
 const CATS_OUT_POL=['Inversión pollos'];
@@ -564,8 +583,8 @@ const CATS_OUT_DEUDAS=['Tarjeta / deuda'];
 const CATS_OUT_OTROS=['Familia / regalos','Otros gastos'];
 const CATS_SAVE=['Ahorro','IVA apartado'];
 
-const CATS_OUT_PERS=[...CATS_OUT_COMIDA,...CATS_OUT_VIVIENDA,...CATS_OUT_TRANSPORTE,...CATS_OUT_PERSONAL,...CATS_OUT_MASCOTAS,...CATS_OUT_DEUDAS];
-const CATS_OUT_NEG=[...CATS_OUT_NEGOCIO,...CATS_OUT_FILIPINAS];
+const CATS_OUT_PERS=[...CATS_OUT_COMIDA,...CATS_OUT_VIVIENDA,...CATS_OUT_TRANSPORTE,...CATS_OUT_MOTOS,...CATS_OUT_PERSONAL,...CATS_OUT_MASCOTAS,...CATS_OUT_DEUDAS];
+const CATS_OUT_NEG=[...CATS_OUT_NEGOCIO,...CATS_OUT_NEGOCIO_OLD,...CATS_OUT_FILIPINAS];
 
 const CAT_GROUP={};
 CATS_OUT_COMIDA.forEach(c=>CAT_GROUP[c]='Comida');
@@ -574,6 +593,8 @@ CATS_OUT_TRANSPORTE.forEach(c=>CAT_GROUP[c]='Transporte');
 CATS_OUT_PERSONAL.forEach(c=>CAT_GROUP[c]='Personal');
 CATS_OUT_MASCOTAS.forEach(c=>CAT_GROUP[c]='Mascotas');
 CATS_OUT_NEGOCIO.forEach(c=>CAT_GROUP[c]='Negocio');
+CATS_OUT_NEGOCIO_OLD.forEach(c=>CAT_GROUP[c]='Negocio');
+CATS_OUT_MOTOS.forEach(c=>CAT_GROUP[c]='Motos');
 CATS_OUT_FILIPINAS.forEach(c=>CAT_GROUP[c]='Negocio');
 CATS_OUT_FREELANCE.forEach(c=>CAT_GROUP[c]='Freelance');
 CATS_OUT_POL.forEach(c=>CAT_GROUP[c]='Pollos');
@@ -581,7 +602,7 @@ CATS_OUT_DEUDAS.forEach(c=>CAT_GROUP[c]='Deudas');
 CATS_OUT_OTROS.forEach(c=>CAT_GROUP[c]='Otros');
 CAT_GROUP['Freelance']='Negocio';
 CAT_GROUP['Publicidad / marketing']='Negocio';
-CAT_GROUP['Gasolina']='Transporte';
+CAT_GROUP['Gasolina']='Motos';
 CAT_GROUP['Supermercado']='Comida';
 CAT_GROUP['Restaurantes / delivery']='Comida';
 CAT_GROUP['Ropa / compras']='Personal';
@@ -598,8 +619,8 @@ CAT_GROUP['Airbnb / Kali Villas']='Negocio';
 
 const CAT_SCOPE={};
 CATS_IN.forEach(c=>CAT_SCOPE[c]='ingreso');
-[...CATS_OUT_COMIDA,...CATS_OUT_VIVIENDA,...CATS_OUT_TRANSPORTE,...CATS_OUT_PERSONAL,...CATS_OUT_MASCOTAS,...CATS_OUT_DEUDAS,...CATS_OUT_OTROS].forEach(c=>CAT_SCOPE[c]='personal');
-[...CATS_OUT_NEGOCIO,...CATS_OUT_FILIPINAS].forEach(c=>CAT_SCOPE[c]='negocio');
+[...CATS_OUT_COMIDA,...CATS_OUT_VIVIENDA,...CATS_OUT_TRANSPORTE,...CATS_OUT_MOTOS,...CATS_OUT_PERSONAL,...CATS_OUT_MASCOTAS,...CATS_OUT_DEUDAS,...CATS_OUT_OTROS].forEach(c=>CAT_SCOPE[c]='personal');
+[...CATS_OUT_NEGOCIO,...CATS_OUT_NEGOCIO_OLD,...CATS_OUT_FILIPINAS].forEach(c=>CAT_SCOPE[c]='negocio');
 CATS_OUT_FREELANCE.forEach(c=>CAT_SCOPE[c]='freelance');
 CATS_OUT_POL.forEach(c=>CAT_SCOPE[c]='pollos');
 CATS_SAVE.forEach(c=>CAT_SCOPE[c]='reserva');
@@ -632,7 +653,7 @@ const TC={
   spend_save:{color:'#B54035',sign:'−',bg:'#F5ECEB'},
 };
 const GROUP_COLORS={
-  'Comida':'#C9663A','Vivienda':'#4F7A6B','Transporte':'#4F6D8F',
+  'Comida':'#C9663A','Motos':'#D9822B','Vivienda':'#4F7A6B','Transporte':'#4F6D8F',
   'Personal':'#7A5A7E','Mascotas':'#B8892E','Negocio':'#3D3328',
   'Filipinas':'#8F6B3A','Freelance':'#5B4B8A','Pollos':'#A33A2F','Deudas':'#8C4A5E','Otros':'#8A8278',
 };
@@ -660,6 +681,7 @@ try{const b=localStorage.getItem('pollos_budgets');if(b)budgets=JSON.parse(b);}c
 try{const u=localStorage.getItem('pollos_user');if(u)activeUser=u;}catch(e){}
 
 const ICONS={
+ moto:'<circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M8.5 17H13l3-7h-3.5M10 7h3M16 10l2.5 7"/>',
  home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
  cart:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
  car:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
@@ -683,7 +705,7 @@ const ICONS={
  wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
 };
 function ico(n,sz=20,sw=1.8){return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||ICONS.package}</svg>`;}
-const GROUP_ICON={Comida:'cart',Vivienda:'home',Transporte:'car',Personal:'bag',Mascotas:'paw',Negocio:'briefcase',Filipinas:'sun',Freelance:'laptop',Pollos:'egg',Deudas:'card',Otros:'package'};
+const GROUP_ICON={Motos:'moto',Comida:'cart',Vivienda:'home',Transporte:'car',Personal:'bag',Mascotas:'paw',Negocio:'briefcase',Filipinas:'sun',Freelance:'laptop',Pollos:'egg',Deudas:'card',Otros:'package'};
 const CAT_ICON_IN={'Airbnb / Kali Villas':'home','Freelance':'laptop','Nómina':'banknote','Otro ingreso':'income'};
 function catIcon(m){
   if(m.type==='save'||isSpendSave(m))return{i:'shield',c:'#9A6B1E'};
@@ -738,7 +760,7 @@ const BUD_ICON_KEYS=['home','cart','music','car','paw','briefcase','sun','plane'
 const LEGACY_EMOJI={'🏠':'home','🛒':'cart','🎉':'music','🚗':'car','🐾':'paw','💼':'briefcase','🏝️':'sun','✈️':'plane','💳':'card','🛍️':'bag','☕':'coffee','💡':'zap'};
 function budIcon(b){return ICONS[b.icon]?b.icon:(LEGACY_EMOJI[b.emoji]||'package');}
 const PERSON_NAME={all:'Todos',elena:'Elena',daniel:'Daniel'};
-const OUT_GROUPS=[['Comida',CATS_OUT_COMIDA],['Vivienda',CATS_OUT_VIVIENDA],['Transporte',CATS_OUT_TRANSPORTE],['Personal',CATS_OUT_PERSONAL],['Mascotas',CATS_OUT_MASCOTAS],['Negocio',CATS_OUT_NEGOCIO],['Freelance',CATS_OUT_FREELANCE],['Deudas',CATS_OUT_DEUDAS],['Otros',CATS_OUT_OTROS]];
+const OUT_GROUPS=[['Comida',CATS_OUT_COMIDA],['Vivienda',CATS_OUT_VIVIENDA],['Transporte',CATS_OUT_TRANSPORTE],['Motos',CATS_OUT_MOTOS],['Personal',CATS_OUT_PERSONAL],['Mascotas',CATS_OUT_MASCOTAS],['Negocio',CATS_OUT_NEGOCIO],['Freelance',CATS_OUT_FREELANCE],['Deudas',CATS_OUT_DEUDAS],['Otros',CATS_OUT_OTROS]];
 let budgetList=null;
 try{budgetList=JSON.parse(localStorage.getItem('pollos_budget_list')||'null');}catch(e){}
 if(!Array.isArray(budgetList)){
@@ -1104,7 +1126,7 @@ function heroBar(pre,inc,exp,sav,carry){
 }
 
 // ══ NAVIGATION ════════════════════════════════════════════
-const VIEWS=['global','elena','daniel','compartido','negocio','freelance','historial'];
+const VIEWS=['global','elena','daniel','compartido','negocio','motos','freelance','historial'];
 let currentView='global';
 function goTo(v){
   currentView=v;
@@ -1306,7 +1328,7 @@ function renderAll(){
   // Donut
   renderDonut(tx);
   renderTrend(getTx(false));
-  renderGlobalList();renderShared();
+  renderGlobalList();renderShared();renderMotos();
   renderHistorial();
   renderBudgets();
   renderRecurring();
@@ -1314,6 +1336,29 @@ function renderAll(){
 }
 
 let glAll=false,glQ='';
+function renderMotos(){
+  const all=getTx(false).filter(t=>t.type==='out'&&CAT_GROUP[t.category]==='Motos');
+  const ym=d=>String(d||'').slice(0,7);
+  const months=[];{const[y,m]=viewMonth.split('-').map(Number);for(let k=5;k>=0;k--){const d=new Date(y,m-1-k,1);months.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));}}
+  const tot=months.map(mm=>all.filter(t=>ym(t.date)===mm).reduce((a,t)=>a+Number(t.amount),0));
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  const nowV=tot[5],prevV=tot[4],withData=tot.filter(v=>v>0);
+  set('mo-now',fmt(nowV));set('mo-prev',fmt(prevV));set('mo-avg',withData.length?fmt(withData.reduce((a,v)=>a+v,0)/withData.length):fmt(0));
+  const mx=Math.max(...tot,1);
+  const ch=document.getElementById('mo-chart');
+  if(ch)ch.innerHTML=`<div style="display:flex;align-items:flex-end;gap:8px;height:120px">${tot.map((v,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0">
+      <div style="font-size:9.5px;color:var(--muted);margin-bottom:3px;white-space:nowrap">${v>0?fmt(v).replace(/[,.]00 /,' '):''}</div>
+      <div style="width:100%;max-width:34px;height:${Math.max(v/mx*84,v>0?4:2)}px;border-radius:6px;background:${i===5?'#D9822B':'#E7C9A6'}"></div></div>`).join('')}</div>
+    <div style="display:flex;gap:8px;margin-top:6px">${months.map(mm=>`<div style="flex:1;text-align:center;font-size:10.5px;color:var(--muted)">${fmtML(mm).split(' ')[0].slice(0,3)}</div>`).join('')}</div>`;
+  const cur=all.filter(t=>ym(t.date)===viewMonth);
+  const cm={};cur.forEach(t=>{cm[t.category]=(cm[t.category]||0)+Number(t.amount);});
+  const en=Object.entries(cm).sort((x,y)=>y[1]-x[1]);
+  const ce=document.getElementById('mo-cats');
+  if(ce)ce.innerHTML=en.length?en.map(([c,v])=>{const pc=nowV?v/nowV*100:0;return `<div style="padding:8px 0;border-bottom:1px solid var(--soft)">
+      <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px"><span style="font-size:13.5px">${c}</span><span><span style="font-family:'Bricolage Grotesque',sans-serif;font-size:14px;font-weight:600">${fmt(v)}</span><span style="font-size:11px;color:var(--muted);margin-left:5px">${Math.round(pc)}%</span></span></div>
+      <div style="height:6px;border-radius:99px;background:var(--soft);overflow:hidden"><div style="height:100%;width:${pc.toFixed(1)}%;background:#D9822B;border-radius:99px"></div></div></div>`;}).join(''):'<div class="empty">Sin gastos de motos este mes.</div>';
+  renderList('mo-mvs',cur.sort((x,y)=>String(y.date).localeCompare(String(x.date))),'Sin movimientos de motos este mes.');
+}
 function renderShared(){
   const l=getTx().filter(t=>t.person==='shared').sort((x,y)=>String(y.date).localeCompare(String(x.date)));
   const outs=l.filter(t=>t.type==='out');
@@ -1582,7 +1627,7 @@ function editMv(id){
   document.getElementById('m-lbl').textContent='Editar movimiento';
   document.getElementById('m-ttl').textContent=cleanNote(mv.note)||mv.category;
   const c=TC[mv.type]||TC.out;
-  const allCats=mv.type==='in'?CATS_IN:mv.type==='save'?CATS_SAVE:[...CATS_OUT_COMIDA,...CATS_OUT_VIVIENDA,...CATS_OUT_TRANSPORTE,...CATS_OUT_PERSONAL,...CATS_OUT_MASCOTAS,...CATS_OUT_NEGOCIO,...CATS_OUT_FILIPINAS,...CATS_OUT_FREELANCE,...CATS_OUT_POL,...CATS_OUT_DEUDAS,...CATS_OUT_OTROS];
+  const allCats=mv.type==='in'?CATS_IN:mv.type==='save'?CATS_SAVE:[...CATS_OUT_COMIDA,...CATS_OUT_VIVIENDA,...CATS_OUT_TRANSPORTE,...CATS_OUT_MOTOS,...CATS_OUT_PERSONAL,...CATS_OUT_MASCOTAS,...CATS_OUT_NEGOCIO,...CATS_OUT_NEGOCIO_OLD,...CATS_OUT_FILIPINAS,...CATS_OUT_FREELANCE,...CATS_OUT_POL,...CATS_OUT_DEUDAS,...CATS_OUT_OTROS];
   document.getElementById('m-cnt').innerHTML=`
     <div class="flabel">Importe ${phpOf(mv)?'(₱ pesos)':'(€)'}</div>
     <input class="tinput" id="e-amt" type="number" step="0.01" min="0" value="${phpOf(mv)?phpOf(mv).php:mv.amount}" style="font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:700;color:${c.color};border-color:${c.color}">
@@ -1708,20 +1753,23 @@ function renderModalCore(){
     }else if(modal.type==='save'){
       chipsHtml=CATS_SAVE.map(c=>`<button class="chip${modal.chip===c?' active':''}" onclick="pickChip('${c}')">${c}</button>`).join('');
     }else if(modal.type==='out'){
-      const grpDefs=[
-        {l:'Comida',cats:CATS_OUT_COMIDA},{l:'Vivienda',cats:CATS_OUT_VIVIENDA},
-        {l:'Transporte',cats:CATS_OUT_TRANSPORTE},{l:'Personal',cats:CATS_OUT_PERSONAL},
-        {l:'Mascotas',cats:CATS_OUT_MASCOTAS},{l:'Negocio',cats:CATS_OUT_NEGOCIO},
-        {l:'Freelance',cats:CATS_OUT_FREELANCE},
-        {l:'Deudas',cats:CATS_OUT_DEUDAS},{l:'Otros',cats:CATS_OUT_OTROS},
+      const MAIN_GROUPS=[
+        {l:'Negocio',sub:'villas',cats:CATS_OUT_NEGOCIO},
+        {l:'Personal',sub:'día a día',cats:['Supermercado','Restaurantes / delivery','Transporte / viajes','Ropa / compras','Ocio / salidas','Farmacia / salud','Mascotas','Vacaciones']},
+        {l:'Motos',sub:'',cats:CATS_OUT_MOTOS},
+        {l:'Freelance',sub:'',cats:['Herramientas / software','Claude / ChatGPT / IA','Otros gastos freelance']},
       ];
+      const shown=new Set(MAIN_GROUPS.flatMap(g=>g.cats));
+      const moreCats=OUT_GROUPS.flatMap(([,cs])=>cs).filter((c,i,a)=>!shown.has(c)&&a.indexOf(c)===i);
+      const grpDefs=[...MAIN_GROUPS];
+      if(modal.more||(modal.chip&&moreCats.includes(modal.chip)))grpDefs.push({l:'Otros',sub:'',cats:moreCats});
       chipsHtml=grpDefs.map(g=>`
         <div style="font-size:11px;font-weight:600;color:${GROUP_COLORS[g.l]||'var(--muted)'};text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;margin-top:10px;display:flex;align-items:center;gap:5px">
-          <span style="display:inline-flex">${ico(GROUP_ICON[g.l]||'package',13)}</span>${g.l}
+          <span style="display:inline-flex">${ico(GROUP_ICON[g.l]||'package',13)}</span>${g.l}${g.sub?`<span style="font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted)"> · ${g.sub}</span>`:''}
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:2px">
           ${g.cats.map(c=>`<button class="chip${modal.chip===c?' active':''}" onclick="pickChip('${c.replace(/'/g,"\\'")}')">${c}</button>`).join('')}
-        </div>`).join('')+`<button class="chip" style="border-style:dashed;margin-top:12px" onclick="openNewCat('out')">+ Nueva categoría</button>`;
+        </div>`).join('')+`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">${(modal.more||(modal.chip&&moreCats.includes(modal.chip)))?'':`<button class="chip" onclick="modal.more=true;renderModal()">Ver más categorías</button>`}<button class="chip" style="border-style:dashed" onclick="openNewCat('out')">+ Nueva categoría</button></div>`;
     }
 
     cnt.innerHTML=`
