@@ -553,8 +553,10 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 // ══ SUPABASE ══════════════════════════════════════════════
 const SB_URL='https://ywiizlmarvnogebnxtaj.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl3aWl6bG1hcnZub2dlYm54dGFqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkwMDYwMTYsImV4cCI6MjEwNDU4MjAxNn0.dopPBHhq0rwPvBglgN72_50qNGvlCANQwBwxIVNCiCQ';
-let SAVINGS_BASE=1500;
-try{const sb=localStorage.getItem('pollos_savings_base');if(sb)SAVINGS_BASE=parseFloat(sb)||1500;}catch(e){}
+// Ahorro total fijado en una fecha: desde ahí se suman aportaciones y se restan retiradas
+let SAV={amount:2590,date:'2026-12-23'};
+try{const j=JSON.parse(localStorage.getItem('pollos_sav_fixed')||'null');if(j&&j.amount>=0&&j.date)SAV=j;}catch(e){}
+let SAVINGS_BASE=SAV.amount;
 
 async function sbReq(path,opts={}){
   const r=await fetch(SB_URL+'/rest/v1/'+path,{...opts,headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:opts.prefer||'',...(opts.headers||{})}});
@@ -665,9 +667,10 @@ function isSpendSave(t){return t.type==='spend_save'||t.category==='Uso del ahor
 
 // ── Savings calc ──
 function calcSavings(){
-  const added=transactions.filter(t=>t.category==='Ahorro').reduce((a,t)=>a+Number(t.amount),0);
-  const used=transactions.filter(t=>isSpendSave(t)).reduce((a,t)=>a+Number(t.amount),0);
-  return {base:SAVINGS_BASE,added,used,total:SAVINGS_BASE+added-used};
+  const after=t=>String(t.date||'').slice(0,10)>SAV.date;
+  const added=transactions.filter(t=>t.category==='Ahorro'&&after(t)).reduce((a,t)=>a+Number(t.amount),0);
+  const used=transactions.filter(t=>isSpendSave(t)&&after(t)).reduce((a,t)=>a+Number(t.amount),0);
+  return {base:SAV.amount,added,used,total:SAV.amount+added-used};
 }
 
 // ══ STATE ═════════════════════════════════════════════════
@@ -1932,7 +1935,7 @@ function openSavingsModal(){
     <!-- Resumen -->
     <div style="background:var(--soft);border-radius:14px;padding:16px;margin-bottom:16px">
       <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
-        <span style="font-size:13px;color:var(--muted)">Base inicial</span>
+        <span style="font-size:13px;color:var(--muted)">Fijado el ${SAV.date.split("-").reverse().join("/")}</span>
         <span style="font-weight:700;font-family:'Bricolage Grotesque',sans-serif">${fmt(sv.base)}</span>
       </div>
       <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
@@ -1963,11 +1966,11 @@ function openSavingsModal(){
 
     <!-- Base initial edit -->
     <div style="border:1.5px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px">
-      <div style="font-weight:700;font-size:14px;margin-bottom:4px;letter-spacing:-.01em">Editar base inicial</div>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.5">El dinero con el que empezasteis antes de la app.</p>
+      <div style="font-weight:700;font-size:14px;margin-bottom:4px;letter-spacing:-.01em">Ahorro total hoy (€)</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.5">Pon cuánto ahorro tenéis ahora. Lo que apartéis o retiréis a partir de hoy se suma o resta de esa cifra.</p>
       <div style="display:flex;gap:8px;align-items:center">
         <input class="tinput" id="sav-base-input" type="number" step="10" min="0" value="${sv.base}" style="font-family:'Bricolage Grotesque',sans-serif;font-size:18px;font-weight:700">
-        <button id="sav-base-save" style="padding:11px 16px;border-radius:11px;border:none;background:var(--brown);color:#F5F4F1;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:'Work Sans',sans-serif">Guardar base</button>
+        <button id="sav-base-save" style="padding:11px 16px;border-radius:11px;border:none;background:var(--brown);color:#F5F4F1;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:'Work Sans',sans-serif">Guardar</button>
       </div>
     </div>
 
@@ -1996,7 +1999,7 @@ function openSavingsModal(){
 
   ov.querySelector('#sav-base-save').onclick=()=>{
     const n=parseFloat(ov.querySelector('#sav-base-input').value)||0;
-    if(n>=0){SAVINGS_BASE=n;try{localStorage.setItem('pollos_savings_base',n);}catch(e){}renderAll();showToast('Base actualizada a '+fmt(n));document.body.removeChild(ov);}
+    if(n>=0){const td=new Date();SAV={amount:n,date:td.getFullYear()+'-'+String(td.getMonth()+1).padStart(2,'0')+'-'+String(td.getDate()).padStart(2,'0')};SAVINGS_BASE=n;try{localStorage.setItem('pollos_sav_fixed',JSON.stringify(SAV));}catch(e){}renderAll();showToast('Ahorro total fijado en '+fmt(n));document.body.removeChild(ov);}
   };
 
   ov.querySelector('#sav-reg').onclick=async()=>{
