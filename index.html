@@ -14,6 +14,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ywiizlmarvnogebnxtaj.supabase.co; img-src 'self' data:">
 <title>Finanzas Los Pollos</title>
+<meta name="claude:search" content="App de finanzas para dos personas: apunta ingresos y gastos en pesos y euros, muestra el dinero que hay, el ahorro protegido y un plan mensual con cobros, gastos fijos y topes. Diseño claro en tonos crema y marrón, pensado para el móvil.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%233D3328'/><text y='.9em' font-size='68' x='13'>🐔</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -278,6 +279,28 @@ input,select,textarea{font-size:16px!important}
 body{padding-bottom:env(safe-area-inset-bottom)}
 #lock,#loading-overlay{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 .xmodal-box,.modal-box,#modal-overlay>div{padding-bottom:max(24px,calc(env(safe-area-inset-bottom) + 12px))}
+.hero-upd{background:rgba(245,244,241,.14);color:#F5F4F1;border:none;border-radius:99px;padding:8px 13px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer}
+.hero-carry{line-height:1.8}
+/* Plan del mes */
+.pl-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.pl-nav h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:24px;letter-spacing:-.03em}
+.pl-nav .bd-edit{min-width:44px;height:40px;font-size:20px;line-height:1}
+.pl-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.pl-row{padding:12px 0;border-bottom:1px solid var(--soft)}
+.pl-top{display:flex;align-items:center;gap:10px}
+.pl-top .ltxt,.pl-step .ltxt{flex:1;min-width:0}
+.pl-step{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--soft)}
+.pl-step:last-child{border-bottom:none;padding-bottom:0}
+.pl-step .lav{width:28px;height:28px;background:var(--soft);color:var(--brown)}
+.pl-dark{background:var(--brown);color:#F5F4F1;border-color:var(--brown)}
+#pl-body .bd-edit{min-height:36px}
+.pl-in{width:100%;min-width:0;height:42px;border:1.5px solid var(--border);border-radius:11px;padding:0 11px;font-size:16px;background:var(--card);color:var(--brown)}
+.pl-top .pl-in{width:112px;flex:none}
+.pl-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pl-save{display:flex;gap:8px;margin-top:14px;align-items:center}
+.pl-save .bd-edit{flex:none}
+.pl-add{margin-top:12px}.pl-add summary{font-size:13px;font-weight:600;cursor:pointer;padding:8px 0}
+.pl-add .pl-in{margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -356,6 +379,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
   </div>
   <div id="tab-row">
     <button class="tab active" id="tab-compartido" onclick="goTo('compartido')">Compartido</button>
+    <button class="tab"        id="tab-plan"      onclick="goTo('plan')">Plan</button>
     <button class="tab"        id="tab-global"    onclick="goTo('global')">Global</button>
     <button class="tab"        id="tab-elena"     onclick="goTo('elena')">Elena</button>
     <button class="tab"        id="tab-daniel"    onclick="goTo('daniel')">Daniel</button>
@@ -378,14 +402,14 @@ body{padding-bottom:env(safe-area-inset-bottom)}
   <!-- GLOBAL -->
   <section id="sec-global">
     <div class="hero">
-      <div class="hero-top"><span class="hero-eyebrow">Disponible este mes</span></div>
+      <div class="hero-top"><span class="hero-eyebrow">Dinero que tenéis hoy</span><button class="hero-upd" onclick="openReal()">Actualizar</button></div>
       <div id="gl-avail" class="hero-main kvalue">—</div>
-      <div id="gl-carry-row" class="hero-carry">Incluye sobrante del mes anterior: <b id="gl-carry">—</b></div>
+      <div id="gl-carry-row" class="hero-carry">Para gastar <b id="gl-carry">—</b><span id="gl-low"></span><br>Ahorro que no se toca <b id="gl-prot">—</b></div>
       <div class="hbar" aria-hidden="true"><i id="gl-bar-exp" style="width:0;background:#F2A096"></i><i id="gl-bar-resv" style="width:0;background:#E6C56F"></i></div>
       <div class="hstats">
         <div class="hstat"><div class="hl"><u style="background:#8FD0A8"></u>Ingresos</div><div id="gl-inc" class="kvalue" style="color:#B6E6C8">—</div></div>
         <div class="hstat"><div class="hl"><u style="background:#F2A096"></u>Gastos</div><div id="gl-exp" class="kvalue" style="color:#F8BDB4">—</div></div>
-        <div class="hstat"><div class="hl"><u style="background:#E6C56F"></u>Reservado</div><div id="gl-resv" class="kvalue" style="color:#F0D88F">—</div></div>
+        <div class="hstat"><div class="hl"><u style="background:#C9BFAF"></u>Este mes</div><div id="gl-resv" class="kvalue" style="color:#F0D88F">—</div></div>
       </div>
     </div>
 
@@ -400,9 +424,9 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     </div>
 
     <div class="card list">
-      <button class="lrow" onclick="goTo('elena')"><span class="lav" style="background:#EDE9F5;color:#5B4B8A">E</span><span class="ltxt"><span class="lname">Elena</span><span class="lsub">Disponible</span></span><span id="gl-elena" class="lval kvalue">—</span><span class="lchev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></span></button>
-      <button class="lrow" onclick="goTo('daniel')"><span class="lav" style="background:#E3EEF9;color:#2B6CB0">D</span><span class="ltxt"><span class="lname">Daniel</span><span class="lsub">Disponible</span></span><span id="gl-daniel" class="lval kvalue">—</span><span class="lchev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></span></button>
-      <button class="lrow" onclick="openSavingsModal()"><span class="lav" style="background:#FAF3E6;color:#9A6B1E"><span id="gl-sav-ico"></span></span><span class="ltxt"><span class="lname">Ahorro total</span><span class="lsub">Fijado <span id="gl-sav-base-txt">—</span> · <span id="gl-sav-added">—</span></span></span><span id="gl-sav" class="lval kvalue" style="color:var(--gold)">—</span><span class="lchev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></span></button>
+      <button class="lrow" onclick="goTo('elena')"><span class="lav" style="background:#EDE9F5;color:#5B4B8A">E</span><span class="ltxt"><span class="lname">Elena</span><span class="lsub">Este mes: entra menos sale</span></span><span id="gl-elena" class="lval kvalue">—</span><span class="lchev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></span></button>
+      <button class="lrow" onclick="goTo('daniel')"><span class="lav" style="background:#E3EEF9;color:#2B6CB0">D</span><span class="ltxt"><span class="lname">Daniel</span><span class="lsub">Este mes: entra menos sale</span></span><span id="gl-daniel" class="lval kvalue">—</span><span class="lchev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></span></button>
+      <button class="lrow" onclick="openReal()"><span class="lav" style="background:#FAF3E6;color:#9A6B1E"><span id="gl-sav-ico"></span></span><span class="ltxt"><span class="lname">Ahorro protegido</span><span class="lsub">No se toca</span></span><span id="gl-sav" class="lval kvalue" style="color:var(--gold)">—</span><span class="lchev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></span></button>
     </div>
 
     <div class="panel" id="gl-budget">
@@ -491,6 +515,9 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <div class="panel"><div class="ptitle">En qué gastamos</div><div id="sh-cats"></div></div>
     <div class="panel"><div class="ptitle">Movimientos compartidos</div><div id="sh-mvs"></div></div>
   </section>
+
+  <!-- PLAN DEL MES -->
+  <section id="sec-plan"><div id="pl-body"></div></section>
 
   <!-- MOTOS -->
   <section id="sec-motos">
@@ -1131,11 +1158,12 @@ function heroBar(pre,inc,exp,sav,carry){
 }
 
 // ══ NAVIGATION ════════════════════════════════════════════
-const VIEWS=['compartido','global','elena','daniel','negocio','motos','freelance','historial'];
+const VIEWS=['compartido','plan','global','elena','daniel','negocio','motos','freelance','historial'];
 let currentView='compartido';
 function goTo(v){
   currentView=v;
   VIEWS.forEach(x=>{document.getElementById('sec-'+x).classList.toggle('active',x===v);document.getElementById('tab-'+x).classList.toggle('active',x===v);});
+  document.getElementById('month-nav').style.display=v==='plan'?'none':'';
   renderAll();
 }
 function changeMonth(dir){
@@ -1260,6 +1288,17 @@ function renderAll(){
     bE.style.width=pe+'%';bR.style.width=Math.max(0,pr)+'%';
   }
 
+  // Dinero real: último recuento + lo apuntado después
+  const rl=realNow();
+  if(rl){
+    if(availEl){availEl.textContent=fmt(rl.total);availEl.style.color='#B6E6C8';}
+    if(carryRow)carryRow.style.display='block';
+    if(carryEl){carryEl.textContent=fmt(rl.live);carryEl.style.color=rl.live>=0?'#9BDDB5':'#F5A99F';}
+    set('gl-low',rl.low>0?' · Temporada baja '+fmt(rl.low):'');set('gl-prot',fmt(rl.prot));set('gl-sav',fmt(rl.prot));
+    set('gl-resv',(inc-exp>=0?'+':'')+fmt(inc-exp));
+    if(bE&&bR&&rl.total>0){bE.style.background='#8FD0A8';bE.style.width=Math.max(0,rl.live/rl.total*100)+'%';bR.style.width=Math.max(0,(rl.low+rl.prot)/rl.total*100)+'%';}
+  }
+
   // Totales por moneda (€ y ₱ por separado)
   const cu=sumCur(tx);
   set('cur-in-e',fmtE(cu.eurIn));set('cur-in-p',fmtP(cu.phpIn));
@@ -1337,6 +1376,7 @@ function renderAll(){
   renderHistorial();
   renderBudgets();
   renderRecurring();
+  renderPlan();
   fitNumbers();
 }
 
@@ -2077,6 +2117,163 @@ async function deleteSavRow(id,kind){
 
 function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2400);}
 
+// ══ PLAN DEL MES ══════════════════════════════════════════
+// Lo cobrado en un mes se gasta al siguiente. Se guarda en su propia fila (cfg-plan), en pesos.
+const PLAN_ID='cfg-plan',PLAN_CAT='__plan__';
+let plan=null,planYM='',planEdit=false,planTimer=null;
+try{plan=JSON.parse(localStorage.getItem('pollos_plan')||'null');}catch(e){}
+const PLAN_VILLAS=['Suministros villas','Roturas / reparaciones','Otros gastos negocio','Material / suministros','Otros gastos Filipinas',...CATS_OUT_NEGOCIO_OLD];
+const escH=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function p0(n){return (n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString('es-ES',{useGrouping:'always'})+' ₱';}
+function eurOf(n){return '≈ '+Math.round(n/PHP_RATE).toLocaleString('es-ES',{useGrouping:'always'})+' €';}
+function dayISO(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function ymAdd(ym,k){const[y,m]=ym.split('-').map(Number);const d=new Date(y,m-1+k,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function mName(ym){return fmtML(ym).split(' ')[0].toLowerCase();}
+function syncPlan(){
+  const row=transactions.find(t=>t.category===PLAN_CAT);
+  transactions=transactions.filter(t=>t.category!==PLAN_CAT);
+  if(row){try{plan=JSON.parse(row.note);localStorage.setItem('pollos_plan',row.note);}catch(e){}}
+}
+async function savePlan(){
+  const note=JSON.stringify(plan);
+  try{localStorage.setItem('pollos_plan',note);}catch(e){}
+  renderPlan();
+  try{await sbReq('movements',{method:'POST',prefer:'resolution=merge-duplicates,return=minimal',body:JSON.stringify({id:PLAN_ID,date:'2000-01-01',person:'shared',type:'out',category:PLAN_CAT,amount:0,note})});return true;}
+  catch(e){showToast('Sin conexión: no se ha guardado');return false;}
+}
+function txPhp(t){const p=phpOf(t);return p?p.php:Number(t.amount)*PHP_RATE;}
+// Dinero real en €. plan.real = último recuento {t, php para gastar, prot € que no se tocan}
+function realNow(){
+  const R=plan&&plan.real;if(!R)return null;
+  const after=t=>!t.created_at||new Date(t.created_at)>new Date(R.t);
+  const mv=transactions.filter(t=>after(t)&&(t.type==='in'||t.type==='out')).reduce((a,t)=>a+(t.type==='in'?1:-1)*Number(t.amount),0);
+  const moved=plan.low.saved.filter(x=>x.ts&&new Date(x.ts)>new Date(R.t)).reduce((a,x)=>a+x.php,0);
+  const low=plan.low.saved.reduce((a,x)=>a+x.php,0)/PHP_RATE,live=(R.php-moved)/PHP_RATE+mv;
+  return{live,low,prot:R.prot,total:live+low+R.prot};
+}
+function openReal(){
+  if(!plan){showToast('Conéctate a internet');return;}
+  const rl=realNow(),ov=document.createElement('div');ov.className='xmodal-overlay';
+  ov.innerHTML=`<div class="xmodal-box" style="max-width:480px"><div class="pl-head" style="align-items:center;margin-bottom:12px"><div class="ptitle" style="margin:0;font-size:20px">Dinero que tenéis</div></div>
+    <div class="flabel">Pesos para gastar: cuentas y efectivo</div><input class="pl-in" id="rl-p" type="number" inputmode="decimal" value="${rl?Math.round(rl.live*PHP_RATE):''}">
+    <div class="lsub" style="margin-top:6px">Sin contar lo apartado para temporada baja. Según la app deberían ser ${rl?p0(rl.live*PHP_RATE):'—'}.</div>
+    <div class="flabel">Ahorro que no se toca (€)</div><input class="pl-in" id="rl-e" type="number" inputmode="decimal" value="${rl?rl.prot:0}">
+    <button class="btnp" id="rl-ok" style="margin-top:16px">Guardar</button></div>`;
+  document.body.appendChild(ov);const close=()=>ov.remove();
+  ov.querySelector('#rl-ok').onclick=async()=>{
+    const v=parseFloat(ov.querySelector('#rl-p').value),e=parseFloat(ov.querySelector('#rl-e').value);
+    if(!(v>=0)||!(e>=0)){showToast('Rellena los dos importes');return;}
+    close();
+    const miss=rl?Math.round(rl.live*PHP_RATE-v):0;let t=new Date();
+    if(miss>=1&&await showConfirm('Faltan '+p0(miss)+' sin apuntar','¿Lo apunto como gasto sin apuntar? Así el mes cuadra.',{yes:'Apuntarlo'})){
+      const mv={id:'cuadre-'+Date.now(),date:dayISO(),person:'shared',type:'out',category:'Otros gastos',amount:Math.round(miss/PHP_RATE*100)/100,note:'Gastos sin apuntar ⟦₱'+miss+'@'+PHP_RATE+'⟧'};
+      try{const q=await dbInsert(mv),row=q&&q[0]||mv;transactions.unshift(row);if(row.created_at&&new Date(row.created_at)>t)t=new Date(row.created_at);}catch(x){showToast('Sin conexión: no se ha guardado');return;}
+    }
+    plan.real={t:t.toISOString(),php:v,prot:e};
+    if(await savePlan())showToast('Dinero actualizado');renderAll();
+  };
+}
+function planCalc(ym){
+  const inc=plan.inc.filter(x=>x.for===ym).sort((a,b)=>a.date.localeCompare(b.date));
+  const income=inc.reduce((a,x)=>a+x.php,0),got=inc.filter(x=>x.got).reduce((a,x)=>a+x.php,0);
+  const outs=transactions.filter(t=>t.type==='out'&&String(t.date||'').startsWith(ym)&&!isSpendSave(t));
+  const spent=f=>outs.filter(f).reduce((a,t)=>a+txPhp(t),0);
+  const fcats=plan.fixed.map(f=>f.cat);
+  const fixed=plan.fixed.map(f=>({...f,spent:spent(t=>t.category===f.cat)}));
+  const fixedT=fixed.reduce((a,f)=>a+f.php,0),need=fixedT+plan.caps.villas+plan.caps.vida;
+  return{inc,income,got,fixed,fixedT,need,rest:income-need,
+    villas:spent(t=>PLAN_VILLAS.includes(t.category)),
+    vida:spent(t=>!PLAN_VILLAS.includes(t.category)&&!fcats.includes(t.category)&&CAT_SCOPE[t.category]!=='freelance'),
+    saved:plan.low.saved.filter(s=>s.for===ym).reduce((a,s)=>a+s.php,0)};
+}
+function planSteps(ym,c){
+  const s=[],today=dayISO(),cur=today.slice(0,7);
+  const late=c.inc.filter(x=>!x.got&&x.date<=today);
+  if(late.length)s.push(['Comprueba en el banco',late.map(x=>escH(x.name)+' ('+p0(x.php)+')').join(', ')+'. Si ha llegado, márcalo como cobrado.']);
+  if(ym>cur){const rl=realNow();s.push(['Los cobros que lleguen son para '+mName(ym),(rl?'Hasta el día 1 usad solo los '+p0(rl.live*PHP_RATE)+' que tenéis, con lo mínimo. ':'')+'No toquéis el ahorro.']);}
+  if(c.rest>0&&c.saved<c.rest)s.push(['El día 1 aparta '+p0(c.rest-c.saved),'Pásalo a una cuenta aparte antes de gastar nada y apúntalo abajo.']);
+  if(c.rest<0)s.push(['Faltan '+p0(-c.rest)+' para '+mName(ym),'Hacen falta más reservas, bajar los topes o usar lo apartado el mes anterior.']);
+  const n=ymAdd(ym,1),nc=planCalc(n);
+  if(c.rest>=0&&nc.rest<0)s.push([fmtML(n).split(' ')[0]+' aún no está cubierto','Con las reservas actuales faltan '+p0(-nc.rest)+'. No cuentes lo apartado como ahorro seguro hasta cubrirlo.']);
+  if(ym===cur){const d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),left=plan.caps.vida-c.vida,days=last-d.getDate()+1;
+    s.push(left>0?['Para vivir: '+p0(left/days*7)+' por semana','Os quedan '+p0(left)+' para '+days+' días.']:['Tope de vida superado','Os habéis pasado '+p0(-left)+'. Solo lo imprescindible hasta fin de mes.']);}
+  return s;
+}
+function planBar(v,t,col){const pc=t>0?Math.min(100,v/t*100):0;return `<div class="bd-bar" style="margin-top:8px"><i style="width:${pc.toFixed(1)}%;background:${v>t?'#B54035':col}"></i></div>`;}
+function planNum(path,v,lab){return `<input class="pl-in" type="number" inputmode="decimal" aria-label="${escH(lab)}" value="${v}" onchange="planSet('${path}',this.value)">`;}
+function planSet(path,v){
+  const n=parseFloat(v);if(!(n>=0)){showToast('Pon un número');return;}
+  const k=path.split('.');
+  if(k[0]==='fixed'){const f=plan.fixed.find(x=>x.id===k[1]);if(f)f.php=n;}else if(k[0]==='inc'){const x=plan.inc.find(y=>y.id===k[1]);if(x){x.php=n;x.est=false;}}else plan[k[0]][k[1]]=n;
+  savePlan();
+}
+function planMonth(k){planYM=ymAdd(planYM,k);renderPlan();}
+function planToggleEdit(){planEdit=!planEdit;renderPlan();}
+async function planGot(id){
+  const x=plan.inc.find(y=>y.id===id);if(!x||x.got)return;
+  if(x.est){showToast('Pon antes el importe exacto con Editar');return;}
+  if(!await showConfirm('¿Ha llegado este cobro?',x.name+' · '+p0(x.php)+'. Se apuntará como ingreso de Airbnb con fecha de hoy.',{yes:'Sí, cobrado'}))return;
+  const mv={id:'plan-in-'+x.id,date:dayISO(),person:'shared',type:'in',category:'Airbnb / Kali Villas',amount:Math.round(x.php/PHP_RATE*100)/100,note:x.name+' ⟦₱'+x.php+'@'+PHP_RATE+'⟧'};
+  try{
+    await sbReq('movements',{method:'POST',prefer:'resolution=merge-duplicates,return=minimal',body:JSON.stringify(mv)});
+    transactions=transactions.filter(t=>t.id!==mv.id);transactions.unshift(mv);x.got=true;await savePlan();renderAll();showToast('Cobro apuntado');
+  }catch(e){showToast('Sin conexión: no se ha guardado');}
+}
+async function planAddInc(){
+  const n=document.getElementById('pl-n').value.trim(),d=document.getElementById('pl-d').value,v=parseFloat(document.getElementById('pl-v').value);
+  if(!n||!d||!(v>0)){showToast('Rellena nombre, fecha e importe');return;}
+  plan.inc.push({id:'m'+Date.now().toString(36),date:d,name:n,php:v,for:ymAdd(d.slice(0,7),1),got:false});
+  if(await savePlan())showToast('Cobro añadido a '+mName(ymAdd(d.slice(0,7),1)));
+}
+async function planDelInc(id){
+  const x=plan.inc.find(y=>y.id===id);if(!x)return;
+  if(!await showConfirm('¿Quitar este cobro del plan?',x.name+' · '+p0(x.php)))return;
+  plan.inc=plan.inc.filter(y=>y.id!==id);savePlan();
+}
+async function planApartar(sign){
+  const v=parseFloat(document.getElementById('pl-s').value);
+  if(!(v>0)){showToast('Pon un importe');return;}
+  plan.low.saved.push({ts:new Date().toISOString(),d:dayISO(),php:sign*v,for:planYM});
+  if(await savePlan()){renderAll();showToast(sign>0?'Apartado para temporada baja':'Retirada apuntada');}
+}
+function renderPlan(){
+  const el=document.getElementById('pl-body');if(!el)return;
+  if(!plan){el.innerHTML='<div class="empty">Conéctate a internet para cargar el plan.</div>';return;}
+  if(!planYM){const d=new Date();planYM=d.getDate()>=20?ymAdd(nowYM(),1):nowYM();}
+  const c=planCalc(planYM),nm=mName(planYM),prev=mName(ymAdd(planYM,-1));
+  const lowT=plan.low.eur*PHP_RATE*plan.low.months,lowS=plan.low.saved.reduce((a,s)=>a+s.php,0);
+  const row=(n,sub,val,extra='')=>`<div class="pl-row"><div class="pl-top"><span class="ltxt"><span class="lname">${n}</span>${sub?`<span class="lsub">${sub}</span>`:''}</span>${val}</div>${extra}</div>`;
+  const val=v=>`<span class="lval">${v}</span>`;
+  const steps=planSteps(planYM,c);
+  el.innerHTML=`
+  <div class="pl-nav"><button class="bd-edit" onclick="planMonth(-1)" aria-label="Mes anterior">‹</button><h1>Plan de ${nm}</h1><button class="bd-edit" onclick="planMonth(1)" aria-label="Mes siguiente">›</button></div>
+  <div class="hero">
+    <div class="hero-top"><span class="hero-eyebrow">Para temporada baja</span><span style="font-size:12px;color:#C9BFAF">${eurOf(c.rest)}</span></div>
+    <div class="hero-main kvalue" style="font-size:42px;color:${c.rest>=0?'#C4EDD3':'#FAC8C0'}">${p0(c.rest)}</div>
+    <div class="hstats" style="margin-top:18px">
+      <div class="hstat"><div class="hl">Cobros</div><div class="kvalue">${p0(c.income)}</div></div>
+      <div class="hstat"><div class="hl">Fijos</div><div class="kvalue">${p0(c.fixedT)}</div></div>
+      <div class="hstat"><div class="hl">Topes</div><div class="kvalue">${p0(plan.caps.villas+plan.caps.vida)}</div></div>
+    </div></div>
+  <div class="panel"><div class="ptitle">Qué hacer ahora</div>${steps.map((s,i)=>`<div class="pl-step"><span class="lav">${i+1}</span><span class="ltxt"><span class="lname">${s[0]}</span><span class="lsub">${s[1]}</span></span></div>`).join('')}</div>
+  <div class="panel"><div class="pl-head"><div class="ptitle">Reparto</div><button class="bd-edit" onclick="planToggleEdit()">${planEdit?'Listo':'Editar'}</button></div>
+    ${c.fixed.map(f=>row(escH(f.name),f.spent>0?'Pagado '+p0(f.spent):'Sin pagos este mes',planEdit?planNum('fixed.'+f.id,f.php,f.name):val(p0(f.php)))).join('')}
+    ${row('Villas: arreglos y suministros','Gastado '+p0(c.villas)+' · '+(c.villas>plan.caps.villas?'pasado '+p0(c.villas-plan.caps.villas):'quedan '+p0(plan.caps.villas-c.villas)),planEdit?planNum('caps.villas',plan.caps.villas,'Tope villas'):val(p0(plan.caps.villas)),planBar(c.villas,plan.caps.villas,'#C0762B'))}
+    ${row('Vida: comida, motos, ocio','Unos '+p0(plan.caps.vida*7/30.4)+' por semana · gastado '+p0(c.vida)+' · '+(c.vida>plan.caps.vida?'pasado '+p0(c.vida-plan.caps.vida):'quedan '+p0(plan.caps.vida-c.vida)),planEdit?planNum('caps.vida',plan.caps.vida,'Tope vida'):val(p0(plan.caps.vida)),planBar(c.vida,plan.caps.vida,'#3A6B47'))}
+  </div>
+  <div class="panel"><div class="ptitle">Cobros de ${prev} para ${nm}</div>
+    ${c.inc.length?c.inc.map(x=>row(escH(x.name),(x.got?'Cobrado':'Previsto ')+(x.got?'':sd(x.date))+(x.est?' · importe estimado':''),(planEdit&&!x.got?planNum('inc.'+x.id,x.php,x.name):val(p0(x.php)))+(planEdit&&!x.got?`<button class="bd-edit" onclick="planDelInc('${x.id}')">Quitar</button>`:x.got?'':`<button class="bd-edit pl-dark" onclick="planGot('${x.id}')">Cobrado</button>`))).join(''):'<div class="empty">Sin cobros previstos.</div>'}
+    <details class="pl-add"><summary>Añadir una reserva</summary><input class="pl-in" id="pl-n" placeholder="Nombre y villa" aria-label="Nombre y villa"><div class="pl-two"><input class="pl-in" id="pl-d" type="date" aria-label="Fecha de cobro"><input class="pl-in" id="pl-v" type="number" inputmode="decimal" placeholder="Importe ₱" aria-label="Importe en pesos"></div><button class="bd-edit pl-dark" onclick="planAddInc()">Añadir</button></details>
+  </div>
+  <div class="panel"><div class="pl-head"><div class="ptitle">Temporada baja</div><span class="lval">${p0(lowS)}</span></div>
+    <div class="lsub">Meta: ${p0(lowT)} (${plan.low.eur.toLocaleString('es-ES',{useGrouping:'always'})} € al mes, ${plan.low.months} meses)</div>${planBar(lowS,Math.max(lowT,lowS),'#3A6B47')}
+    ${planEdit?`<div class="pl-two" style="margin-top:12px"><label class="lsub">€ al mes${planNum('low.eur',plan.low.eur,'Euros al mes')}</label><label class="lsub">Meses flojos${planNum('low.months',plan.low.months,'Meses flojos')}</label></div>`:''}
+    <div class="pl-save"><input class="pl-in" id="pl-s" type="number" inputmode="decimal" placeholder="Importe ₱" aria-label="Importe en pesos"><button class="bd-edit pl-dark" onclick="planApartar(1)">Apartar</button><button class="bd-edit" onclick="planApartar(-1)">Sacar</button></div>
+  </div>
+  <p class="lsub" style="padding:0 4px 8px">Los pagos y adelantos de Eric y Jovie llegan solos desde la app de villas. No los apuntes aquí otra vez.</p>`;
+  fitNumbers();
+}
+
 // ══ INIT ══════════════════════════════════════════════════
 function showErrBanner(msg){
   const b=document.getElementById('err-banner');
@@ -2096,7 +2293,7 @@ async function init(){
   }
   try{
     document.getElementById('loading-msg').textContent='Conectando con Supabase...';
-    transactions=await dbLoad();syncConfig();registerUnknownCats();
+    transactions=await dbLoad();syncConfig();syncPlan();registerUnknownCats();
     try{localStorage.setItem('pollos_tx_cache',JSON.stringify(transactions));}catch(e){}
     document.getElementById('loading-overlay').classList.add('hidden');
     renderAll();setSS('ok');
