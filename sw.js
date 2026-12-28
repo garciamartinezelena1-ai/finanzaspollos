@@ -1,5 +1,5 @@
 // Service worker de Finanzas Los Pollos: permite instalar la app y abrirla sin red.
-const CACHE='finanzas-v7';
+const CACHE='finanzas-v8';
 const SHELL=['./','index.html','manifest.json','icon-192x192.png','icon-512x512.png','favicon.ico'];
 
 self.addEventListener('install',e=>{

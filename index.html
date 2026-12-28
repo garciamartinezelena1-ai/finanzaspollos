@@ -373,11 +373,19 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--oro);outline-of
 #topbar .wm,#topbar .wm b,#month-txt,.marrow,.top-field .hero-main,.top-field .hero-carry b{color:#24352B}#topbar .wm b{color:#2F6247}
 #topbar .pchip{color:#24352B;border-color:#24352B40}.tf-l,.hero-carry span{color:#56675B}
 .hero-upd{background:#FFFFFF;color:#2F6247}.top-field .hero-carry{border-color:#24352B22}
-.bic{background:#EEF2E9!important;color:#2F6247!important}.btk{background:#EEF2E9}.btk i:not([style*="B5"]){background:#2F6247!important}
+.bic{background:#EEF2E9!important;color:#2F6247!important}.btk{background:#EEF2E9}
 .mvicon{background:#EEF2E9!important;color:#2F6247!important}#topbar #sync-dot{background:#2F6247}
 .split i:nth-child(1),.split-l div:nth-child(1) u{background:#2F6247!important}.split i:nth-child(2),.split-l div:nth-child(2) u{background:#8FAE93!important}
 .split i:nth-child(3),.split-l div:nth-child(3) u{background:#D9C48F!important}.split i:nth-child(4),.split-l div:nth-child(4) u{background:#24352B!important}
 .top-field .hero-main,.jar-n{color:#24352B}.day b,.mvmeta,.lsub{color:#56675B}
+html,body{height:auto;min-height:100%}html{overflow-x:clip}
+.btk{height:12px}.bsub .bpct{font-size:15px;font-weight:700}
+.donut-wrap{display:block}.donut-svg-wrap{width:min(236px,70vw);height:auto;aspect-ratio:1;margin:4px auto 14px}
+.dc-label{font-size:13px}.dc-value{font-size:21px;white-space:nowrap}
+.dlegend{gap:0;margin:0;min-width:0}
+.dleg-row{padding:11px 0;gap:12px;border-radius:0;border-bottom:1px solid var(--border)}.dleg-row:last-child{border:none}.dleg-row:hover{background:none}
+.dleg-label{font-size:15.5px;font-weight:600;min-width:0}.dleg-val{font-size:16px;white-space:nowrap}.dleg-pct{font-size:14px;width:42px;text-align:right;flex:none}
+#sec-movs .ptitle{font-size:22px}#sec-movs>.panel+.panel{margin-top:30px}
 </style>
 </head>
 <body>
@@ -488,7 +496,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--oro);outline-of
       <div class="ptitle">En qué se va el dinero</div>
       <div class="donut-wrap">
         <div class="donut-svg-wrap">
-          <svg id="donut-svg" width="180" height="180" viewBox="0 0 180 180"></svg>
+          <svg id="donut-svg" width="100%" height="100%" viewBox="0 0 180 180"></svg>
           <div class="donut-center">
             <div class="dc-label">Total gastos</div>
             <div id="dc-val" class="dc-value">—</div>
@@ -755,9 +763,9 @@ const TC={
   spend_save:{color:'#B54035',sign:'−',bg:'#F5ECEB'},
 };
 const GROUP_COLORS={
-  'Comida':'#C9663A','Motos':'#D9822B','Vivienda':'#4F7A6B','Transporte':'#4F6D8F',
-  'Personal':'#7A5A7E','Mascotas':'#B8892E','Negocio':'#3D3328',
-  'Filipinas':'#8F6B3A','Freelance':'#5B4B8A','Pollos':'#A33A2F','Deudas':'#8C4A5E','Otros':'#8A8278',
+  'Comida':'#3F7F5B','Motos':'#CF9440','Vivienda':'#8FAE93','Transporte':'#5F93A3',
+  'Personal':'#8A86B0','Mascotas':'#D9C172','Negocio':'#2B4337',
+  'Filipinas':'#8F8A5C','Freelance':'#6B7FA6','Pollos':'#A9705E','Deudas':'#C07A66','Otros':'#A9B3A6',
 };
 const CAT_COLORS=GROUP_COLORS;
 const PL={elena:'Elena',daniel:'Daniel',shared:'Compartido'};
@@ -882,18 +890,18 @@ function budgetSpent(b){
 // Los límites se fijaron para enero de 2027: antes de ese mes no se comparan
 const BUD_START='2027-01';
 function budgetCardHtml(o){
-  const early=viewMonth<BUD_START&&o.limit>0;if(early)o={...o,limit:0,next:o.limit};
+  const early=viewMonth<BUD_START&&o.limit>0;
   const has=o.limit>0,pct=has?o.spent/o.limit*100:0,over=has&&o.spent>o.limit;
-  const bar=over?'#B54035':'#2F6247';
+  const [bar,barT]=over?['#C2453A','#A8352B']:pct>85?['#DE7A35','#A5501A']:pct>60?['#E3B04B','#86620F']:['#4C9A6E','#2F6247'];
   const left=o.limit-o.spent;
-  const sub=early?'En enero: '+fmt(o.next):!has?'Toca para poner el límite':over?'Te has pasado '+fmt(-left):'Quedan '+fmt(left);
+  const sub=early?'Límite desde enero':!has?'Toca para poner el límite':over?'Os habéis pasado '+fmt(-left):'Quedan '+fmt(left);
   const tag=o.tag?`<em style="background:${o.tagBg};color:${o.tagFg}">${o.tag}</em>`:'';
   return `<button class="bcard" onclick="${o.onclick}">
     <span class="bic" style="background:${o.color}1F;color:${o.color}">${ico(o.icon,22)}</span>
     <span class="bmid">
       <span class="brow"><span class="bname">${o.name}${tag}</span><span class="bnum"><b>${fmt(o.spent)}</b>${has?' / '+fmt(o.limit):''}</span></span>
-      <span class="btk"><i style="width:${Math.min(100,pct)}%;background:linear-gradient(90deg,${bar},${bar}D9)"></i></span>
-      <span class="bsub"><span style="color:${over?'#B54035':'var(--muted)'}">${sub}</span><span style="color:${over?'#B54035':bar}">${has?Math.round(pct)+'%':''}</span></span>
+      <span class="btk"><i style="width:${Math.min(100,pct)}%;background:${bar}"></i></span>
+      <span class="bsub"><span style="color:${over&&!early?'#A8352B':'var(--muted)'}">${sub}</span><span class="bpct" style="color:${barT}">${has?Math.round(pct)+'%':''}</span></span>
     </span></button>`;
 }
 function renderBudgets(){
