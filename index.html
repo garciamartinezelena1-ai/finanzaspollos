@@ -889,7 +889,7 @@ function budgetSpent(b){
   return transactions.filter(t=>t.date&&t.date.startsWith(viewMonth)&&isOut(t)&&b.cats.includes(t.category)&&(b.who==='all'||t.person===b.who)).reduce((a,t)=>a+Number(t.amount),0);
 }
 // Los límites se fijaron para enero de 2027: antes de ese mes no se comparan
-const BUD_START='2027-01';
+const BUD_START='2026-12';
 // ── Semana actual (lunes a domingo) para el presupuesto semanal ──
 function weekRange(){
   const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate());
