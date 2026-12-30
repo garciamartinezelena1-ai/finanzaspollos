@@ -915,7 +915,9 @@ function budgetCardHtml(o){
   const monthly=`<span class="btk"><i style="width:${Math.min(100,pct)}%;background:${bar}"></i></span>
       <span class="bsub"><span style="color:${over&&!early?'#A8352B':'var(--muted)'}">${sub}</span><span class="bpct" style="color:${barT}">${has?Math.round(pct)+'%':''}</span></span>`;
   let body;
-  if(showWeek){
+  if(early){
+    body=`<span class="brow" style="margin-bottom:0"><span class="bname">${o.name}${tag}</span><span class="bnum"><b>${fmt(o.spent)}</b> gastado</span></span>`;
+  }else if(showWeek){
     const wl=weeklyLimit(o.limit),wp=o.week/wl*100,wo=o.week>wl,[wb,wbT]=barCols(wp,wo);
     body=`<span class="brow" style="margin-bottom:2px"><span class="bname">${o.name}${tag}</span></span>
       <span class="blab"><span>Esta semana</span><span class="bnum"><b>${fmt(o.week)}</b> / ${fmt(wl)}</span></span>
@@ -931,13 +933,23 @@ function budgetCardHtml(o){
     <span class="bic" style="background:${o.color}1F;color:${o.color}">${ico(o.icon,22)}</span>
     <span class="bmid">${body}</span></button>`;
 }
+function budgetTotalHtml(){
+  if(viewMonth<BUD_START)return '';
+  const bs=budgetList.filter(b=>b.limit>0);if(!bs.length)return '';
+  const lim=bs.reduce((a,b)=>a+b.limit,0),sp=bs.reduce((a,b)=>a+budgetSpent(b),0);
+  const pct=sp/lim*100,over=sp>lim,[bar,barT]=barCols(pct,over);
+  return `<div style="margin-top:8px;padding-top:14px;border-top:1px solid var(--soft)">
+    <span class="blab" style="margin-top:0"><span>Total gastado del mes</span><span class="bnum"><b>${fmt(sp)}</b> / ${fmt(lim)}</span></span>
+    <span class="btk"><i style="width:${Math.min(100,pct)}%;background:${bar}"></i></span>
+    <span class="bsub"><span style="color:${over?'#A8352B':'var(--muted)'}">${over?'Os habéis pasado '+fmt(sp-lim):'Quedan '+fmt(lim-sp)}</span><span class="bpct" style="color:${barT}">${Math.round(pct)}%</span></span></div>`;
+}
 function renderBudgets(){
   const glob=document.getElementById('gl-budget-body');
   if(glob){
     glob.innerHTML=budgetList.length?budgetList.map(b=>budgetCardHtml({
       icon:budIcon(b),name:b.name,color:b.color,limit:b.limit,spent:budgetSpent(b),week:budgetWeekSpent(b),onclick:`openBudgetEditor('${b.id}')`,
       tag:b.who!=='all'?PERSON_NAME[b.who]:'',tagBg:b.who==='elena'?'#EDE9F5':'#E3EEF9',tagFg:b.who==='elena'?'#5B4B8A':'#2B6CB0'
-    })).join(''):'<div style="font-size:13px;color:var(--muted);padding:6px 0">Aún no hay presupuestos. Pulsa "+ Nuevo" para crear el primero.</div>';
+    })).join('')+budgetTotalHtml():'<div style="font-size:13px;color:var(--muted);padding:6px 0">Aún no hay presupuestos. Pulsa "+ Nuevo" para crear el primero.</div>';
   }
   ['elena','daniel'].forEach(p=>{
     const pre=p==='elena'?'el':'da',el=document.getElementById(pre+'-budgets');if(!el)return;
